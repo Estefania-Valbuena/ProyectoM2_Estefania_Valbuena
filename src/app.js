@@ -1,8 +1,7 @@
-const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
-const yaml = require('js-yaml');
+const yaml = require('yamljs');
 const authorsRoutes = require('./routes/authorsRoutes');
 const postsRoutes = require('./routes/postsRoutes');
 const errorHandler = require('./middlewares/errorHandler');
@@ -12,8 +11,7 @@ const app = express();
 app.use(express.json());
 
 const openapiPath = path.join(__dirname, '..', 'docs', 'openapi.yaml');
-const openapiContent = fs.readFileSync(openapiPath, 'utf8');
-const swaggerDocument = yaml.load(openapiContent);
+const swaggerDocument = yaml.load(openapiPath);
 
 if (!swaggerDocument || typeof swaggerDocument !== 'object') {
   throw new Error('No se pudo cargar un documento OpenAPI válido desde docs/openapi.yaml');
