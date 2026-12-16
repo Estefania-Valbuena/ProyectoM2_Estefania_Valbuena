@@ -1,0 +1,493 @@
+openapi: 3.0.3
+info:
+  title: MiniBlog API
+  version: 1.0.0
+  description: >
+    API RESTful desarrollada con Node.js, Express y PostgreSQL para gestionar
+    autores y publicaciones de un blog, con consultas parametrizadas,
+    validaciones básicas y manejo centralizado de errores.
+  contact:
+    name: Estefanía Valbuena
+    email: er.valbuena07@gmail
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor local de desarrollo
+  - url: https://tu-app.up.railway.app
+    description: Servidor de producción en Railway (actualizar con la URL pública real)
+
+tags:
+  - name: Health
+    description: Verificación de estado del servicio
+  - name: Authors
+    description: Operaciones CRUD para autores
+  - name: Posts
+    description: Operaciones CRUD y consultas de publicaciones
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Verificar estado de la API
+      description: Comprueba que el servidor Express esté activo y respondiendo.
+      responses:
+        "200":
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+              example:
+                status: ok
+
+  /authors:
+    get:
+      tags:
+        - Authors
+      summary: Listar todos los autores
+      responses:
+        "200":
+          description: Lista de autores obtenida correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Author"
+              example:
+                - id: 1
+                  name: Valeria Gómez
+                  email: valeria.gomez@ejemplo.com
+                  bio: Diseñadora de producto y redactora técnica.
+                  created_at: "2026-12-16T07:00:00.000Z"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      tags:
+        - Authors
+      summary: Crear un nuevo autor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorCreateInput"
+            example:
+              name: Camila Torres
+              email: camila.torres@ejemplo.com
+              bio: Ingeniera de software y escritora técnica.
+      responses:
+        "201":
+          description: Autor creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+              example:
+                id: 3
+                name: Camila Torres
+                email: camila.torres@ejemplo.com
+                bio: Ingeniera de software y escritora técnica.
+                created_at: "2026-12-16T07:05:00.000Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /authors/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags:
+        - Authors
+      summary: Obtener un autor por ID
+      responses:
+        "200":
+          description: Detalle del autor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    put:
+      tags:
+        - Authors
+      summary: Actualizar un autor existente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorUpdateInput"
+            example:
+              name: Valeria Gómez
+              bio: Lead de diseño de producto.
+      responses:
+        "200":
+          description: Autor actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      tags:
+        - Authors
+      summary: Eliminar un autor
+      description: Elimina el autor y, por regla ON DELETE CASCADE, sus publicaciones asociadas.
+      responses:
+        "200":
+          description: Autor eliminado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Autor eliminado correctamente
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /posts:
+    get:
+      tags:
+        - Posts
+      summary: Listar todas las publicaciones
+      responses:
+        "200":
+          description: Lista de publicaciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+              example:
+                - id: 1
+                  author_id: 1
+                  title: Primeros pasos con el prototipo
+                  content: Ya tenemos las vistas principales listas para conectar con el backend.
+                  published: true
+                  created_at: "2026-12-16T07:00:00.000Z"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      tags:
+        - Posts
+      summary: Crear una nueva publicación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostCreateInput"
+            example:
+              author_id: 1
+              title: Checklist de integración frontend-backend
+              content: Revisar estados de carga, códigos 200/201/400/404 y mensajes de error.
+              published: true
+      responses:
+        "201":
+          description: Publicación creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+              example:
+                id: 4
+                author_id: 1
+                title: Checklist de integración frontend-backend
+                content: Revisar estados de carga, códigos 200/201/400/404 y mensajes de error.
+                published: true
+                created_at: "2026-12-16T07:10:00.000Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /posts/author/{authorId}:
+    get:
+      tags:
+        - Posts
+      summary: Listar publicaciones de un autor específico
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          description: Identificador numérico del autor
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: Publicaciones asociadas al autor
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /posts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags:
+        - Posts
+      summary: Obtener una publicación por ID
+      responses:
+        "200":
+          description: Detalle de la publicación
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    put:
+      tags:
+        - Posts
+      summary: Actualizar una publicación existente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostUpdateInput"
+            example:
+              title: Checklist actualizado de integración
+              published: false
+      responses:
+        "200":
+          description: Publicación actualizada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      tags:
+        - Posts
+      summary: Eliminar una publicación por ID
+      responses:
+        "200":
+          description: Publicación eliminada correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Publicación eliminada correctamente
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      description: Identificador numérico del recurso
+      schema:
+        type: integer
+        example: 1
+
+  schemas:
+    Author:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Valeria Gómez
+        email:
+          type: string
+          format: email
+          example: valeria.gomez@ejemplo.com
+        bio:
+          type: string
+          example: Diseñadora de producto y redactora técnica.
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-12-16T07:00:00.000Z"
+
+    AuthorCreateInput:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          example: Camila Torres
+        email:
+          type: string
+          format: email
+          example: camila.torres@ejemplo.com
+        bio:
+          type: string
+          example: Ingeniera de software y escritora técnica.
+
+    AuthorUpdateInput:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Valeria Gómez
+        email:
+          type: string
+          format: email
+          example: valeria.gomez@ejemplo.com
+        bio:
+          type: string
+          example: Lead de diseño de producto.
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        author_id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Primeros pasos con el prototipo
+        content:
+          type: string
+          example: Ya tenemos las vistas principales listas para conectar con el backend.
+        published:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-12-16T07:00:00.000Z"
+
+    PostCreateInput:
+      type: object
+      required:
+        - author_id
+        - title
+        - content
+      properties:
+        author_id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Primeros pasos con el prototipo
+        content:
+          type: string
+          example: Ya tenemos las vistas principales listas para conectar con el backend.
+        published:
+          type: boolean
+          default: false
+          example: true
+
+    PostUpdateInput:
+      type: object
+      properties:
+        title:
+          type: string
+          example: Título actualizado
+        content:
+          type: string
+          example: Contenido actualizado de la publicación.
+        published:
+          type: boolean
+          example: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Solicitud inválida o datos incompletos
+
+  responses:
+    BadRequest:
+      description: Datos inválidos, campos obligatorios faltantes o ID con formato incorrecto
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: El campo name y email son obligatorios
+    NotFound:
+      description: Recurso o ruta no encontrada
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: Recurso no encontrado
+    Conflict:
+      description: Conflicto por dato único duplicado (por ejemplo, correo electrónico ya registrado)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: El email ya está registrado
+    InternalServerError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: Error interno del servidor
