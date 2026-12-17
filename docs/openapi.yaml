@@ -14,7 +14,7 @@ servers:
   - url: http://localhost:3000
     description: Servidor local de desarrollo
   - url: https://proyectom2estefaniavalbuena-production.up.railway.app
-    description: Servidor de producción en Railway (actualizar con la URL pública real)
+    description: Servidor de producción en Railway 
 
 tags:
   - name: Health
